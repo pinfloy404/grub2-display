@@ -64,8 +64,8 @@ if [[ $# -ne 0 ]]; then
                 
             #   End
             --)
-                shift
-                break
+                echo "invalid argument $@"
+                exit 1
                 ;;
         esac
     done
