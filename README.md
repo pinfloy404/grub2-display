@@ -7,12 +7,18 @@
 
 This script customizes and updates some GRUB2 boot menu display options.
 
-## Tests
+## Tested distros
 
 | Distro | GRUB | Test |
 | :---: | :---: | :---: |
-| Fedora 43 | 2.12 | :white_check_mark: |
+| Fedora 45 | 2.12 | :white_check_mark: |
 | Fedora 44 | 2.12 | :white_check_mark: |
+| Fedora 43 | 2.12 | :white_check_mark: |
+| Debian 13 | 2.9 | ❎ |
+
+### Notes
+ 
+- **Debian 13**: Incompatibility with *menu_auto_hide* option because it doesn't exits.
 
 ## Configurations
 
@@ -37,6 +43,19 @@ This script adds and changes this part.
 | :---: | :---: |
 | GRUB_DISABLE_OS_PROBER=true | Disables os-prober completely |
 
+### menu_auto_hide
+
+This GRUB enviromental variable causes GRUB to don't appear when rebooting, it directly boots the most recent kernel normally. This option unsets the variable, so GRUB always shows up when booting in every case.
+
+> [!WARNING]
+> This is a command and doesn't exits in some distributions like **Debian**.
+> 
+> This option never executes when selecting all options, it has to be selected with others in [Options](#options) section.
+
+| Option | Description |
+| :---: | :---: |
+| grub2-editenv - unset menu_auto_hide | Unsets menu_auto_hide variable |
+
 ## Usage
 
 To run the Bash script, simply run the following command.
@@ -47,7 +66,7 @@ To run the Bash script, simply run the following command.
 > **I'm not responsible if your PC doesn't boot never again** 😥😥😖😖
 
 ```bash
-sh display.sh
+bash display.sh
 ```
 
 ### Options
@@ -55,7 +74,7 @@ sh display.sh
 You can use the script with this command structure.
 
 ```bash
-sh display.sh [options...] [value]
+bash display.sh [options...] [value]
 ```
 
 Here is the list of options you can use, for more detail, you can read the [Overview](#overview) section.
@@ -68,6 +87,7 @@ Here is the list of options you can use, for more detail, you can read the [Over
 | `-t` | `--terminal-output` | Changes *GRUB_TERMINAL_OUTPUT* option from **console** to **gfxterm** |
 | `-g` | `--gfxmode` | Adds the *GRUB_GFXMODE* option with **auto** value |
 | `-o` | `--os-prober` | Adds the *GRUB_DISABLE_OS_PROBER* option with **true** value |
+| `-m` | `--menu-auto-hide` | Unsets the *menu_auto_hide* |
 
 ## License
 
