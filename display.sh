@@ -3,10 +3,11 @@
 #   GRUB2 location
 grub="/etc/default/grub"
 
-#   Argument variables, all True by default
+#   Argument variables, all True by default, except menu_auto_hide because of incompatibilities
 terminal_output_arg=1
 gfx_arg=1
 os_prober_arg=1
+menu_auto_hide=0
 
 #   Checks if there are arguments
 if [[ $# -ne 0 ]]; then
@@ -16,7 +17,7 @@ if [[ $# -ne 0 ]]; then
     os_prober_arg=0
 
     #   List of arguments
-    ARGS=$(getopt -o c:tgo --long configuration-file:,terminal-output,gfxmode,os-prober -- "$@" 2>/dev/null)
+    ARGS=$(getopt -o c:tgom --long configuration-file:,terminal-output,gfxmode,os-prober,menu-auto-hide -- "$@" 2>/dev/null)
 
     #   Checks for invalid arguments
     if [[ $? -ne 0 ]]; then
@@ -55,6 +56,12 @@ if [[ $# -ne 0 ]]; then
                 shift
                 ;;
 
+            #   menu_auto_hide argument
+            -m | --menu-auto-hide)
+                menu_auto_hide=1
+                shift
+                ;;
+                
             #   End
             --)
                 shift
@@ -65,6 +72,25 @@ if [[ $# -ne 0 ]]; then
 else
     #   Ask user if it's ok to continue with all arguments enabled
     read -p "All options are enabled! Do you wanna continue? [Y/n]: " confirm && [[ $confirm == [yY] || $confirm == [yY][eE][sS] ]] || exit 1
+fi
+
+#   Checks if menu_auto_hide variable is True
+if (( menu_auto_hide )); then
+    #   Lists GRUB enviroment variables, if command isn't found, exits the script
+    if ! (( grub2-editenv - list )); then
+        echo "This command is not compatible with this distribution :("
+        exit 1
+    fi
+
+    #   Ask user if it's ok to continue, if not, exits the script
+    read -p "Do you wanna unset the "menu_auto_hide" variable? [Y/n]: " confirm && [[ $confirm == [yY] || $confirm == [yY][eE][sS] ]] || exit 1
+
+    #   Unsets menu_auto_hide variable
+    grub2-editenv - unset menu_auto_hide
+
+    if ! (( terminal_output_arg && gfx_arg && os_prober_arg )); then
+        exit 0
+    fi
 fi
 
 #   Checks if GRUB2 file is at location
